@@ -1,4 +1,4 @@
-import 'package:yaani_eh/core/config/env.dart';
+import 'package:yaani_eh/core/backend/backend.dart';
 
 /// Which copy of a drink photo a screen shows.
 enum PhotoSize {
@@ -18,15 +18,13 @@ abstract final class MediaUrls {
   static const thumbnailSuffix = '.thumb.webp';
 
   /// A drink photo, or null when there's none (or no Supabase configured).
-  static String? itemImage(String? path, {String baseUrl = Env.supabaseUrl}) =>
+  static String? itemImage(String? path, {String baseUrl = Backend.url}) =>
       _public('item-images', path, baseUrl);
 
   /// The thumbnail of a drink photo, or null (also when the photo's own
   /// path is refused).
-  static String? itemThumbnail(
-    String? path, {
-    String baseUrl = Env.supabaseUrl,
-  }) => itemImage(path, baseUrl: baseUrl) == null
+  static String? itemThumbnail(String? path, {String baseUrl = Backend.url}) =>
+      itemImage(path, baseUrl: baseUrl) == null
       ? null
       : _public('item-images', thumbnailPath(path), baseUrl);
 
@@ -37,7 +35,7 @@ abstract final class MediaUrls {
   static List<String> itemImageSources(
     String? path,
     PhotoSize size, {
-    String baseUrl = Env.supabaseUrl,
+    String baseUrl = Backend.url,
   }) {
     final full = itemImage(path, baseUrl: baseUrl);
     final thumbnail = itemThumbnail(path, baseUrl: baseUrl);
@@ -60,7 +58,7 @@ abstract final class MediaUrls {
   }
 
   /// A pronunciation clip, or null.
-  static String? itemAudio(String? path, {String baseUrl = Env.supabaseUrl}) =>
+  static String? itemAudio(String? path, {String baseUrl = Backend.url}) =>
       _public('item-audio', path, baseUrl);
 
   /// Null for no path, no Supabase, or a path that could leave the bucket

@@ -4,6 +4,7 @@ import 'package:yaani_eh/core/backend/backend.dart';
 import 'package:yaani_eh/core/device/test_device.dart';
 import 'package:yaani_eh/core/di/dependencies.dart';
 import 'package:yaani_eh/core/monitoring/monitoring.dart';
+import 'package:yaani_eh/core/privacy/consent.dart';
 import 'package:yaani_eh/core/theme/app_fonts.dart';
 import 'package:yaani_eh/core/ui/app_ui.dart';
 
@@ -21,6 +22,7 @@ Future<void> bootstrap(
   await TestDevice.detect();
   await Monitoring.run(() async {
     await Backend.init();
+    await Consent.load();
     await Analytics.init();
     await Dependencies.init(overrides);
     await AppUi.initialize();

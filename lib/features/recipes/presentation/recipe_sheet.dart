@@ -26,7 +26,7 @@ Future<void> showRecipeSheet(
     Analytics.capture('recipe_opened', {'item': item.slug, 'from': from.name}),
   );
   final router = GoRouter.maybeOf(context);
-  await showAppSheet(
+  await showAppSheet<void>(
     context,
     closeLabel: context.l10n.recipeClose,
     builder: (sheet) => RecipeView(

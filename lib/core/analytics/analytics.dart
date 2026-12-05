@@ -5,9 +5,12 @@ import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:yaani_eh/core/config/app_flavor.dart';
 import 'package:yaani_eh/core/config/env.dart';
 import 'package:yaani_eh/core/device/test_device.dart';
+import 'package:yaani_eh/core/privacy/consent.dart';
 
 /// Product analytics (PostHog). Every call is a no-op until
-/// `POSTHOG_API_KEY` is set in the env file.
+/// `POSTHOG_API_KEY` is set in the env file **and** the user allowed usage
+/// data (core/privacy/consent.dart): until then nothing is sent, not even
+/// feature-flag requests.
 ///
 /// Event names: snake_case, `<object>_<verb>` — e.g. `menu_item_viewed`.
 abstract final class Analytics {
@@ -15,11 +18,22 @@ abstract final class Analytics {
 
   static bool get isEnabled => _enabled;
 
+  /// The env file has a usable PostHog key (consent is asked only then).
+  static bool get isConfigured =>
+      configProblem(Env.posthogApiKey, Env.posthogHost) == null;
+
+  static bool _setUp = false;
+  static bool _listening = false;
+
   static Future<void> init() async {
     if (TestDevice.isTestLab) {
       // Google's test devices aren't people: keep them out of the numbers.
       debugPrint('Analytics off: Google test device');
       return;
+    }
+    if (!_listening) {
+      _listening = true;
+      Consent.analytics.addListener(() => unawaited(_applyConsent()));
     }
     final problem = configProblem(Env.posthogApiKey, Env.posthogHost);
     if (problem != null) {
@@ -27,11 +41,21 @@ abstract final class Analytics {
       debugPrint('Analytics off: $problem');
       return;
     }
+    if (!Consent.analyticsAllowed) {
+      debugPrint('Analytics off until the user allows usage data');
+      return;
+    }
+    if (_setUp) {
+      await Posthog().optIn();
+      _enabled = true;
+      return;
+    }
     final config = PostHogConfig(Env.posthogApiKey)
       ..host = Env.posthogHost
       ..captureApplicationLifecycleEvents = true
       ..debug = !AppFlavor.current.isProd;
     await Posthog().setup(config);
+    _setUp = true;
     _enabled = true;
     await _tag(tagsFor(AppFlavor.current));
   }
@@ -100,8 +124,18 @@ abstract final class Analytics {
     await _tag(tagsFor(AppFlavor.current));
   }
 
-  /// Records screen views automatically. Returns new observers on every
-  /// call: one navigator each (the router's root and every shell branch).
+  /// Starts or stops collection when the user changes their answer.
+  static Future<void> _applyConsent() async {
+    if (Consent.analyticsAllowed) {
+      if (!_enabled) await init();
+    } else if (_enabled) {
+      _enabled = false;
+      await Posthog().optOut();
+    }
+  }
+
+  /// Records screen views automatically (from the next launch when the
+  /// user allows usage data mid-session).
   static List<NavigatorObserver> get navigatorObservers =>
       _enabled ? [PosthogObserver()] : const [];
 }

@@ -1,6 +1,6 @@
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:yaani_eh/core/backend/backend.dart';
 import 'package:yaani_eh/core/backend/media.dart';
-import 'package:yaani_eh/core/config/env.dart';
 import 'package:yaani_eh/core/network/app_failure.dart';
 import 'package:yaani_eh/core/network/result.dart';
 import 'package:yaani_eh/features/pronunciation/domain/repositories/pronunciation_repository.dart';
@@ -13,7 +13,7 @@ import 'package:yaani_eh/features/pronunciation/domain/repositories/pronunciatio
 class PronunciationRepositoryImpl implements PronunciationRepository {
   const new(
     this._cache, {
-    this._baseUrl = Env.supabaseUrl,
+    this._baseUrl = Backend.url,
     this._now = DateTime.now,
   });
 

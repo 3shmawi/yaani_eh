@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:yaani_eh/core/backend/backend.dart';
 import 'package:yaani_eh/core/backend/media.dart';
 import 'package:yaani_eh/core/backend/media_cache.dart';
-import 'package:yaani_eh/core/config/env.dart';
 import 'package:yaani_eh/core/theme/app_colors.dart';
 import 'package:yaani_eh/core/theme/app_text_styles.dart';
 
@@ -25,7 +25,7 @@ class ItemPhoto extends StatelessWidget {
     required this.size,
     this.imagePath,
     this.cacheManager,
-    this.baseUrl = Env.supabaseUrl,
+    this.baseUrl = Backend.url,
     super.key,
   });
 

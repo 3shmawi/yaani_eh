@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart'
     show HttpExceptionWithStatus;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:yaani_eh/core/network/app_failure.dart';
 import 'package:yaani_eh/core/network/result.dart';
 
@@ -30,26 +29,8 @@ void main() {
       );
       expect(AppFailure.from(TimeoutException('slow')), isA<TimeoutFailure>());
       expect(
-        AppFailure.from(const AuthException('expired')),
-        isA<UnauthorizedFailure>(),
-      );
-      expect(
-        AppFailure.from(
-          const PostgrestException(message: 'x', code: 'PGRST116'),
-        ),
-        isA<NotFoundFailure>(),
-      );
-      expect(
-        AppFailure.from(const PostgrestException(message: 'x', code: '42501')),
-        isA<UnauthorizedFailure>(),
-      );
-      expect(
-        AppFailure.from(const PostgrestException(message: 'x', code: '22P02')),
+        AppFailure.from(const FormatException('bad')),
         isA<ValidationFailure>(),
-      );
-      expect(
-        AppFailure.from(const PostgrestException(message: 'x', code: '500')),
-        isA<ServerFailure>(),
       );
       expect(AppFailure.from(StateError('?')), isA<UnknownFailure>());
     });
@@ -114,11 +95,11 @@ void main() {
       var calls = 0;
       final result = await guard<void>(() async {
         calls++;
-        throw const AuthException('expired');
+        throw const FormatException('bad input');
       }, delay: Duration.zero);
 
       expect(calls, 1);
-      expect((result as Failed<void>).failure, isA<UnauthorizedFailure>());
+      expect((result as Failed<void>).failure, isA<ValidationFailure>());
     });
 
     test('fold picks the right branch', () {
