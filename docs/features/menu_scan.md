@@ -7,7 +7,7 @@ Point the phone at a café menu, take one photo, and get a card for every
 name on it that Yaani Eh can explain, in the menu's order: no typing names
 you can't spell. The photo is read on the phone (Apple Vision on iOS, ML Kit
 on Android), so it works offline and the photo never leaves the device.
-Behind `Flags.menuScanner` until it's been checked on real menus.
+Behind `Flags.menuScanner`, on for everyone since 2026-12-05.
 
 ## User flows
 1. Home: the camera button next to the search field (`scan_button`), or the
@@ -81,8 +81,9 @@ Never the photo, its text or the names it matched.
 
 ## Feature flags
 - `Flags.menuScanner` (`menu_scanner` in PostHog): shows the camera buttons
-  on Home and search. Off until it's checked on real menus; `/scan` links
-  work either way (for testing on a phone). Tests and demos turn it on with
+  on Home and search. On for everyone (100%) since 2026-12-05, the owner's
+  choice; turn it off in PostHog to hide the buttons without a release.
+  `/scan` links work either way. Tests and demos turn it on with
   `FeatureFlags.forcedOn` or by overriding `menuScannerEnabledProvider`.
 
 ## Tests

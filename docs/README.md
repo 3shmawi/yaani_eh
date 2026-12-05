@@ -26,7 +26,7 @@ Build in this order, one feature per PR (each with tests, doc and demo):
 | 6 | `favorites` — hearts, a Favorites tab (brings the tab bar), the long-press preview | ✅ |
 | 7 | `recipes` — «طريقة التحضير»: the cup's layers to scale and the steps, from the long-press preview | ✅ |
 | 8 | `welcome` — the first-open welcome: three pages, then Home | ✅ |
-| 9 | `menu_scan` — «صوّر المنيو»: one photo of a menu, read on the phone, every drink on it as a card (behind `Flags.menuScanner`) | ✅ |
+| 9 | `menu_scan` — «صوّر المنيو»: one photo of a menu, read on the phone, every drink on it as a card (behind `Flags.menuScanner`, on for everyone) | ✅ |
 
 Update the status here when a feature merges.
 
