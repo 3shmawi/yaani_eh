@@ -957,20 +957,24 @@ class _AppSegmentedControlState extends State<AppSegmentedControl> {
 /// Opens a bottom sheet of frosted glass (Design System → Sheet): a grab
 /// handle, then [builder]'s content, which scrolls when it's taller than
 /// the screen allows. Drag it down or tap outside to close. A light tap is
-/// felt as it opens.
-Future<void> showAppSheet(
+/// felt as it opens. Returns what the sheet pops with. [closeLabel] is
+/// what screen readers say for the area outside it (the platform's
+/// "Dismiss" when null).
+Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-  required String closeLabel,
+  String? closeLabel,
 }) {
-  return showModalBottomSheet<void>(
+  return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: true,
     backgroundColor: Colors.transparent,
     barrierColor: context.palette.scrim,
-    barrierLabel: closeLabel,
+    barrierLabel:
+        closeLabel ??
+        MaterialLocalizations.of(context).modalBarrierDismissLabel,
     elevation: 0,
     constraints: BoxConstraints(
       maxHeight: MediaQuery.sizeOf(context).height * AppDimens.sheetMaxShare,

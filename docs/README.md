@@ -3,7 +3,8 @@
 Start with [`../CLAUDE.md`](../CLAUDE.md) (rules + stack), then:
 
 - [Design](design.md) — Claude Design links, tokens → code, screen checklist
-- [Getting started](getting_started.md) — run the app, env files, Supabase
+- [Getting started](getting_started.md) — run the app, env files
+- [Backend](backend.md) — Supabase: setup, credentials, deploys, rules
 - [Release & CI/CD](release.md) — how merging to `main` ships to the stores
 - [Content (menu data)](content.md) — tables, editing drinks in Supabase Studio, photos, recipes
 - [Content guide](content_guide.md) — writing any item: «يعني» rules, details by kind (recipe, story, usage), adding a section
@@ -42,3 +43,5 @@ Update the status here when a feature merges.
 - [Pronunciation](features/pronunciation.md)
 - [App update gate](features/app_update.md)
 - [Settings (language & theme)](features/settings.md)
+- [Store rating prompt](features/review_prompt.md)
+- [Usage-data consent](features/consent.md)

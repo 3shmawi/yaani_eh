@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yaani_eh/core/backend/backend.dart';
+import 'package:yaani_eh/core/review/review_prompt.dart';
 import 'package:yaani_eh/features/catalog_sync/data/datasources/catalog_database.dart';
 import 'package:yaani_eh/features/catalog_sync/data/datasources/catalog_local_data_source.dart';
 import 'package:yaani_eh/features/catalog_sync/data/datasources/catalog_remote_data_source.dart';
@@ -65,6 +66,7 @@ abstract final class Dependencies {
     textRecognizer =
         overrides?.textRecognizer ??
         const TextRecognizerImpl(TextRecognitionChannel());
+    await ReviewPrompt.recordLaunch(prefs);
   }
 }
 

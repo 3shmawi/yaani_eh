@@ -18,7 +18,7 @@ import 'package:yaani_eh/features/smart_search/presentation/search_page.dart';
 import 'package:yaani_eh/features/welcome/presentation/welcome_controller.dart';
 import 'package:yaani_eh/features/welcome/presentation/welcome_page.dart';
 
-/// Root navigator, used to show app-wide dialogs (e.g. the update dialog).
+/// Root navigator, used to show app-wide dialogs (e.g. the update sheet).
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 /// The app's router. Deep links are handled by go_router automatically.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yaani_eh/core/privacy/consent_sheet.dart';
 import 'package:yaani_eh/core/router/app_router.dart';
 import 'package:yaani_eh/core/theme/app_dimens.dart';
 import 'package:yaani_eh/core/theme/app_theme.dart';
@@ -39,7 +40,9 @@ class AppShell extends StatelessWidget {
           context,
           ConnectionScope(
             child: AppTapHaptics(
-              child: AppUpdateListener(child: child ?? const SizedBox.shrink()),
+              child: AppUpdateListener(
+                child: ConsentListener(child: child ?? const SizedBox.shrink()),
+              ),
             ),
           ),
         ),

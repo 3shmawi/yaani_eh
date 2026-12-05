@@ -8,6 +8,7 @@ import 'package:yaani_eh/bootstrap.dart';
 import 'package:yaani_eh/core/di/dependencies.dart';
 import 'package:yaani_eh/core/feature_flags/feature_flags.dart';
 import 'package:yaani_eh/core/network/connectivity.dart';
+import 'package:yaani_eh/core/privacy/consent.dart';
 import 'package:yaani_eh/core/ui/app_ui.dart';
 import 'package:yaani_eh/features/catalog_sync/data/datasources/catalog_database.dart';
 import 'package:yaani_eh/features/favorites/data/datasources/favorites_database.dart';
@@ -57,6 +58,10 @@ class DemoApp {
     final player = FakeClipPlayer()
       ..length = const Duration(milliseconds: isDemo ? 1600 : 400);
     ConnectivityStatus.override = online.stream;
+    // The usage-data question (only asked when the env file has a PostHog
+    // key) is answered «no», so every flow starts on its own screen.
+    await Consent.load();
+    await Consent.set(ConsentChoice.denied);
     await bootstrap(
       () => const App(),
       overrides: DependencyOverrides(

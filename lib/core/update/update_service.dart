@@ -7,25 +7,19 @@ import 'package:yaani_eh/core/monitoring/monitoring.dart';
 import 'package:yaani_eh/core/update/app_version.dart';
 import 'package:yaani_eh/core/update/update_info.dart';
 
-/// Reads the `app_versions` row for this platform from Supabase and decides
-/// whether to show an optional or a forced update. Control it from the
-/// Supabase dashboard — no release needed.
+/// Reads the `app_versions` record for this platform from the backend and
+/// decides whether to show an optional or a forced update. Control it from
+/// the backend's console or Actions → Announce update — no release needed.
 abstract final class UpdateService {
-  static const table = 'app_versions';
-
   /// Returns the update to show, or `null` when the app is up to date,
-  /// offline, or Supabase isn't configured.
+  /// offline, or the backend isn't configured.
   static Future<UpdateInfo?> check() async {
     if (kIsWeb || !Backend.isConfigured) return null;
     final platform = _platform;
     if (platform == null) return null;
 
     try {
-      final row = await Backend.client
-          .from(table)
-          .select()
-          .eq('platform', platform)
-          .maybeSingle();
+      final row = await Backend.appVersion(platform);
       if (row == null) return null;
 
       final packageInfo = await PackageInfo.fromPlatform();
@@ -47,11 +41,7 @@ abstract final class UpdateService {
     final platform = _platform;
     if (platform == null) return null;
     try {
-      final row = await Backend.client
-          .from(table)
-          .select('store_url')
-          .eq('platform', platform)
-          .maybeSingle();
+      final row = await Backend.appVersion(platform);
       return safeStoreUrl(row?['store_url']);
     } on Exception catch (error, stackTrace) {
       unawaited(Monitoring.captureException(error, stackTrace));

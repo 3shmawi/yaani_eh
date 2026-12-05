@@ -272,7 +272,7 @@ class _SectionViewState extends State<SectionView> {
   /// The button before the tabs: every section in a list.
   void _showSections(List<ChipOption> tabs) {
     unawaited(
-      showAppSheet(
+      showAppSheet<void>(
         context,
         closeLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         builder: (sheet) => _SectionsList(

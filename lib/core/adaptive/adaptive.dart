@@ -74,4 +74,23 @@ abstract final class AdaptiveIcons {
 
   /// Mirrors in RTL.
   static IconData back(BuildContext context) => AppIcons.back;
+
+  /// "Opens something" chevron at a row's end. Mirrors in RTL.
+  static IconData forward(BuildContext context) => AppIcons.forward;
+
+  // Settings rows.
+  static IconData language(BuildContext context) => AppIcons.language;
+
+  static IconData theme(BuildContext context) => AppIcons.theme;
+
+  static IconData privacy(BuildContext context) => AppIcons.privacy;
+
+  static IconData terms(BuildContext context) => AppIcons.terms;
+
+  static IconData licenses(BuildContext context) => AppIcons.licenses;
+
+  static IconData info(BuildContext context) => AppIcons.info;
+
+  /// The update sheet / forced-update screen.
+  static IconData update(BuildContext context) => AppIcons.update;
 }

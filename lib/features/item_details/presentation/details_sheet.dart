@@ -31,7 +31,7 @@ Future<void> showDetailsSheet(
     }),
   );
   final router = GoRouter.maybeOf(context);
-  await showAppSheet(
+  await showAppSheet<void>(
     context,
     closeLabel: context.l10n.recipeClose,
     builder: (sheet) => DetailsView(

@@ -41,7 +41,7 @@ A manual run (Actions → Release → Run workflow) can force patch/minor/major.
    (see `docs/security.md` → "CI and secrets"). Change caching or versions in
    that one file; it reaches other projects through `kit_sync.sh`.
 2. **Android** — signed release AAB (prod) → Play track `PLAY_TRACK`
-   (default `internal`).
+   (default `internal`), rolled out to testers at once (like TestFlight).
 3. **iOS** — signing files fetched from App Store Connect with the API key →
    IPA → App Store Connect / TestFlight.
 4. **GitHub release** — tag `vX.Y.Z` with generated notes.
@@ -62,16 +62,35 @@ video link only. The branch is safe to prune (delete old `pr-*` folders,
 or the branch itself; it comes back on the next demo).
 
 ## After the stores approve
-Actions → **Announce update** → type `optional` or `force`. It writes the
-version + changelog (from the release's commits, or your text in English and
-Arabic) to `app_versions` in Supabase; the in-app dialog does the rest.
-Needs the `SUPABASE_SECRET_KEY` secret.
+**Optional updates announce themselves.** Every day **Announce update**
+checks the stores (`scripts/store_live.sh`): once a version is fully live
+on Google Play (production track, status *completed* — a staged rollout
+doesn't count) **and** on the App Store (Apple's public lookup), it writes
+it to `app_versions` as an optional update, with the store "What's new"
+texts of that release (`store/android/<locale>/changelogs/default.txt`;
+English falls back to the commits, Arabic to the English text). Only a
+version newer than what the app already announces is written, so a notice
+you made by hand is never overwritten. It needs `PLAY_SERVICE_ACCOUNT_JSON`
+(Codemagic apps: add it to the GitHub secrets too) plus the backend
+credentials; without them the run only warns. Repository variables:
+`AUTO_ANNOUNCE=false` turns it off, `APP_STORE_COUNTRY` (default `us`) is
+the storefront to look the app up in, `ENABLE_ANDROID` / `ENABLE_IOS=false`
+leave a store out. Apple's lookup can lag a few hours, so the notice may
+come a day after the release.
+
+**By hand / forced:** Actions → **Announce update** → type `optional` or
+`force`. A forced update is never automatic. It writes the version +
+"What's new" (your text, else the store texts of that release, else its
+commits) to `app_versions`; the app shows an optional update as a sheet
+("Update" / "Later") and a forced one as a full screen with "Update" only.
+Credentials: [backend.md](backend.md) → "CI credentials".
 
 ## Social posts
 `.github/workflows/social.yml` announces updates on LinkedIn, the Facebook
-Page, Instagram, YouTube and TikTok through
+Page, Instagram, YouTube and TikTok — and, once you add them to
+`SOCIAL_PLATFORMS`, Threads, Bluesky, Telegram and X — through
 [3shmawi/social-publisher](https://github.com/3shmawi/social-publisher)
-(its README has the step-by-step setup for each platform). A version is
+(pinned to v1.6.0; its `docs/` have the step-by-step setup per platform). A version is
 written per platform in English and Arabic, you approve, then each platform
 posts on its own; one failing doesn't stop the others.
 
@@ -106,7 +125,32 @@ posts on its own; one failing doesn't stop the others.
   Store), `PLAY_STORE_URL`, `SOCIAL_WEBSITE_URL`, `SOCIAL_LANGUAGES`
   (default `en,ar`), `SOCIAL_LINKEDIN_AS` (`person`, `organization`,
   default `both`), `SOCIAL_PLATFORMS` (default `facebook,instagram,linkedin,youtube,tiktok`),
-  `SOCIAL_TIKTOK_TOKEN_REPOS` (below).
+  `SOCIAL_TIKTOK_TOKEN_REPOS` (below), `SOCIAL_X_LINKS` (`false` leaves
+  the link out of X posts — X bills a post with a link much more),
+  `SOCIAL_POST_AT` + `SOCIAL_POST_TIMEZONE` (post at e.g. `18:00`
+  `Africa/Cairo` after approval; `SOCIAL_POST_AT_OVERRIDES` like
+  `linkedin=09:00`), `APP_STORE_PROVIDER_TOKEN` (App Analytics campaign
+  tags on App Store links; other links get `utm_source=<platform>`
+  automatically), `SOCIAL_THREADS_TOKEN_REPOS`, `SOCIAL_X_INSIGHTS`.
+- **More platforms (opt-in):** Threads, Bluesky, Telegram (your channel,
+  through a bot) and X (pay-per-use API). Put their secrets in
+  `shared.env` (`tool/setup_secrets.sh` uploads them) and add the names to
+  `SOCIAL_PLATFORMS`, e.g. `facebook,instagram,linkedin,youtube,tiktok,threads,bluesky`.
+- **No video?** Release images (`*.png`/`*.jpg` assets, up to 10, or
+  `marketing/images/v<version>/`) become an Instagram image or carousel and
+  a LinkedIn image post; each image's alt text is its asset label (or a
+  `.txt` next to it). A video that a platform wouldn't take (HEVC, 120 fps,
+  odd size) is re-encoded automatically. YouTube also takes a `*thumb*`
+  image as the thumbnail and `*.en.srt` / `*.ar.srt` as captions.
+- **Weekly credential check:** `social-health.yml` checks every platform's
+  token on Mondays and keeps an issue (label `social-credentials`) open while
+  one would fail — fix it before the next release. It also refreshes the
+  Threads token.
+- **Insights:** `social-insights.yml` reports each post's views, likes,
+  comments and shares 7 days after it went out (Actions → Social insights →
+  the run summary). Instagram needs `instagram_manage_insights` on the Page
+  token; YouTube captions need a token made with the current
+  `get-youtube-token.ts`.
 - **TikTok:** the video lands in your TikTok **inbox as a draft**; open
   TikTok, add a sound and the suggested caption (in the run summary), post.
   TikTok replaces the refresh token on every run, and the workflow saves the
@@ -231,6 +275,7 @@ review answers are in `store/submission.md`.
 |---|---|---|
 | App Store | Built with **Xcode 26+** / iOS 26 SDK (since 28 Apr 2026) | iOS jobs pick the newest Xcode on the runner, or fail with a clear message |
 | Google Play | New apps and updates target **Android 16 (API 36)** (since 31 Aug 2026) | `targetSdk = flutter.targetSdkVersion` (36 in Flutter 3.47) |
+| App Store | **Privacy manifest** for the app and every SDK that collects data or uses a required-reason API | `ios/Runner/PrivacyInfo.xcprivacy` (in Runner's Resources; generated from the app's options — update it with App Store Connect → App Privacy when the app collects something new); SDKs ship their own. Check the merged report: Xcode → Archive → Generate Privacy Report |
 
 Both stores raise these every year (Apple in spring, Google in August).
 When a deadline is announced, update this table and the workflows in the
@@ -279,7 +324,8 @@ are pinned by hand — bump them here and in the kit together:
 | zizmor | CI `security` job | 1.31.1 |
 | gitleaks | CI `security` job | v8.30.1 |
 | OSV-Scanner | CI `security` job | v2.7.0 |
-| Supabase CLI | Supabase workflows | 2.120.0 |
+| Supabase CLI | Supabase workflows, CI RLS tests | 2.120.0 |
+| firebase-tools | Firebase deploy, `firebase/tests` | 15.37.0 |
 | EGM plugin (`google/elephant-goldfish-model`) | `.claude/settings.json` (`ref`), design reviews | v0.1.1 |
 
 ## One-time setup
@@ -287,8 +333,11 @@ are pinned by hand — bump them here and in the kit together:
   `com.mohager.yaanieh`).
 - Google Play only accepts API uploads after the **first AAB is uploaded
   manually**. Build it once: `flutter build appbundle  --dart-define-from-file=env/prod.json`.
-- Keep `PLAY_RELEASE_STATUS=draft` until the app has passed its first review,
-  then set it to `completed`.
+- Roll that first release out by hand (Test and release → Internal testing →
+  Roll out). From then on every release reaches internal testers on its own,
+  like TestFlight: no draft, nothing to click. If Play still treats the app
+  as a draft, `release.yml` uploads that build as a draft and says so in the
+  run summary; rolling it out once ends that.
 - Secrets: see the section for your CI below.
 
 ### GitHub Actions secrets
@@ -326,7 +375,8 @@ iOS signing imports your .p12 and lets App Store Connect create/refresh the
 provisioning profile with the API key — no new certificate is created.
 
 Repository variables: `PLAY_TRACK` (default `internal`), `PLAY_RELEASE_STATUS`
-(`draft` until the first review, then `completed`), optional
+(default `completed`; `draft` is ignored on testing tracks and only holds
+back the `production` track), optional
 `ENABLE_ANDROID=false` / `ENABLE_IOS=false`, `BUILD_NUMBER_OFFSET`.
 Staging (Play): `PLAY_STAGING_TRACK` (default `internal`),
 `PLAY_STAGING_RELEASE_STATUS` (default `completed`), `ENABLE_PLAY_STAGING=false`
@@ -345,7 +395,7 @@ Fully automated through the Codemagic API — nothing to click in the UI:
    `yaani_eh_secrets`. Re-running replaces the values.
 3. `codemagic.yaml` signs Android from `ANDROID_KEYSTORE_BASE64` and iOS from
    your `.p12` + App Store Connect key (same commands as GitHub Actions),
-   uploads to Play (`submit_as_draft: true` until the first review) and to
+   uploads to Play (`submit_as_draft: false`: testers get it at once) and to
    App Store Connect, and tags the release with `RELEASE_TOKEN`.
 
 ## Android signing locally (optional)

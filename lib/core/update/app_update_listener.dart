@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:yaani_eh/core/review/review_prompt.dart';
 import 'package:yaani_eh/core/router/app_router.dart';
 import 'package:yaani_eh/core/update/update_dialog.dart';
 import 'package:yaani_eh/core/update/update_service.dart';
 
-/// Checks for a new version once per launch and shows the update dialog.
+/// Checks for a new version once per launch and shows the update: a sheet
+/// (optional) or a full screen (forced).
 class AppUpdateListener extends StatefulWidget {
   const new({required this.child, super.key});
 
@@ -24,8 +26,14 @@ class _AppUpdateListenerState extends State<AppUpdateListener> {
 
   Future<void> _check() async {
     final info = await UpdateService.check();
+    if (info == null) {
+      // No update to show: a good moment for the (flagged, rate-limited)
+      // store rating sheet — never both in one launch.
+      unawaited(ReviewPrompt.maybeAsk());
+      return;
+    }
     final navigatorContext = rootNavigatorKey.currentContext;
-    if (info == null || navigatorContext == null) return;
+    if (navigatorContext == null) return;
     if (!navigatorContext.mounted) return;
     await showUpdateDialog(navigatorContext, info);
   }

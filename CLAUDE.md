@@ -15,9 +15,12 @@ this project. Read it fully before changing code. Feature details live in
 | Environments | prod (`env/<name>.json`, flavors when > 1) |
 | Architecture | Layered clean architecture (data + domain + presentation, use cases) |
 | State management | Riverpod (Notifier) |
-| Backend | Supabase (`lib/core/backend/`), kept awake by `.github/workflows/supabase-keepalive.yml` |
+| Backend | Supabase (`lib/core/backend/`, SQL in `supabase/`), kept awake by `.github/workflows/supabase-keepalive.yml` — docs/backend.md |
+| REST API | None — add one with `scripts/add_module.sh api` |
+| Dependency injection | Composition root — `lib/core/di/dependencies.dart` creates the long-lived objects once |
 | Monitoring | Sentry (`lib/core/monitoring/`) |
-| Analytics & feature flags | PostHog (`lib/core/analytics/`, `lib/core/feature_flags/`) — no Firebase |
+| Analytics & feature flags | PostHog (`lib/core/analytics/`, `lib/core/feature_flags/`) — not Firebase Analytics |
+| Modules | Sign-in: None · Paid features: None · Push: None · Onboarding: no — add one later with `scripts/add_module.sh` |
 | Routing & deep links | go_router (`lib/core/router/`), scheme `yaanieh://`, host `example.com` |
 | UI style | Liquid Glass (liquid_glass_widgets, all platforms) — screens use `AppScaffold`, `AppCard`, `AppIconButton` from `lib/core/ui/app_ui.dart` |
 | Fonts | Plus Jakarta Sans (Latin) + Readex Pro (Arabic), bundled in `assets/fonts` |
@@ -79,7 +82,7 @@ test/                         mirrors lib/  ·  test/helpers/pump_app.dart
 integration_test/             end-to-end flows on a device
 docs/                         feature docs, decisions, release, deep links
 website/                      static site deployed with the app
-supabase/migrations/          SQL for the backend
+supabase/                     backend as code, deployed on merge (docs/backend.md)
 ```
 
 Feature layers — layered:
@@ -126,6 +129,11 @@ leaks").
 3. An integration test for its main flow in `integration_test/`.
 4. `docs/features/<feature>.md` (start from `./scripts/new_feature.sh`), linked
    in `docs/README.md`. Update it whenever the feature changes.
+5. Its screens in `test/golden/golden_test.dart` (light/dark × English/
+   Arabic). A failing golden is a visual change: check
+   `test/golden/failures/` (or the CI artifact *golden-failures*); if it's
+   intended, `flutter test --update-goldens test/golden` and commit the
+   PNGs. Text renders as boxes there on purpose (same on Mac and CI).
 
 **Design before code for big features (Elephant-Goldfish Model)**
 The [EGM plugin](https://github.com/google/elephant-goldfish-model) is pinned
@@ -133,7 +141,7 @@ in `.claude/settings.json` (docs/getting_started.md → "Design reviews").
 You (the elephant) know the project and write the spec; fresh "goldfish"
 reviewers read only the spec and the code, so they catch what you assumed.
 - **Use it** when a feature needs design decisions: auth, payments, sync or
-  offline data, new Supabase tables or RLS, store or CI changes, anything
+  offline data, new tables / collections or their access rules, store or CI changes, anything
   hard to undo. Run `/egm:egm-brainstorm <idea>` → `/egm:egm-draft` →
   `/egm:egm-review design_draft.md` → `/egm:egm-resolve`, and wait for the
   user to approve the spec before writing code.
@@ -146,6 +154,22 @@ reviewers read only the spec and the code, so they catch what you assumed.
   it before a release with big changes.
 - Plugin not loaded (no `/egm:` commands)? Say so and continue without it;
   never copy its prompts into the repo.
+
+**Master + builder (`.claude/skills/master-builder/`)**
+For any change bigger than a few lines, the main session is the master: it
+reads the code and design, writes one exact build spec, and hands the typing
+to a builder subagent on a cheaper model (Sonnet, or Haiku for mechanical
+work). The master reviews the diff, re-runs the checks once and ships.
+Follow the skill's "Save usage" rules: one builder per change, narrow reads,
+narrow tests while iterating, full suite once, no polling, short replies.
+
+**Ship it yourself (`.claude/skills/ship/`)**
+A finished change is merged, not left as a PR. Without asking: push, open
+the PR, wait for every CI check, fix what fails (root cause, never by
+skipping or weakening a check) and push again, then squash-merge once all
+checks on the head commit are green. Stop and report only after 3 failed
+fix attempts on the same check, a decision only the owner can make, or a
+reviewer asking for changes.
 
 **UI**
 - The look comes from the design in `docs/design.md` (Claude Design System +
@@ -174,8 +198,14 @@ reviewers read only the spec and the code, so they catch what you assumed.
   `start`/`end` — never `left`/`right`. Number ranges and `0.75×` go through
   `Bidi.range` / `Bidi.ltr` (otherwise RTL shows `150–70`).
 - Screens are built from `lib/core/ui/app_ui.dart` (`AppScaffold`, `AppCard`,
-  `AppIconButton`, …) — never a style-specific widget directly. New shared
-  building blocks go there, so the UI style can change in one file.
+  `AppIconButton`, `showAppSheet`, …) — never a style-specific widget
+  directly. Short messages use `showAppMessage` / `appMessenger`
+  (`lib/core/ui/app_message.dart`), not SnackBars (the glass style has no
+  Material `Scaffold`). New shared building blocks go there, so the UI style can change
+  in one file.
+- Icons come from `AdaptiveIcons` (`core/adaptive/`): SF Symbols' look on
+  iOS, Material outlines on Android, chevrons that mirror in RTL. A new icon
+  goes there, never `Icons.x` in a screen.
 - Platform-adaptive: use `.adaptive` constructors and `core/adaptive/`
   widgets; check `context.isCupertino` only inside `core/adaptive/`.
 - Pages are thin: a `*_page.dart` wires state to a `*_view.dart` that only
@@ -204,28 +234,29 @@ reviewers read only the spec and the code, so they catch what you assumed.
 - Analytics events: `Analytics.capture('object_verb', {...})`, snake_case, and
   list them in the feature doc. No personal data in event properties.
 - Gate risky or unfinished features with `FeatureFlags.isEnabled(Flags.x)`.
-- Supabase: every table has RLS enabled; schema changes go in a new file in
-  `supabase/migrations/`.
+- Backend data goes through `lib/core/backend/backend.dart` (`Backend`), only
+  from feature `data/` sources — never from presentation or domain code.
+- Supabase: every table has RLS enabled; schema changes go in a new file in `supabase/migrations/`; every new table gets a pgTAP file in `supabase/tests/` proving what `anon` and `authenticated` can and can't do.
 
 **Secrets**
 - Nothing secret in the repo or in the app binary. `env/*.json` is
-  git-ignored; CI gets values from secrets. Only publishable keys (Supabase
-  publishable key, PostHog key, Sentry DSN) go in env files.
+  git-ignored; CI gets values from secrets. Only publishable values
+  (Supabase publishable key; PostHog key; Sentry DSN) go in env files.
 
 **Security (tests are mandatory — docs/security.md)**
 - `test/security/` must stay green: no secrets in source/native/website
   files, no cleartext traffic, ATS not disabled, only the launcher activity
   exported, deep links can't crash the app or redirect it.
 - Every new route/deep link → a case in `test/security/deep_link_test.dart`.
-- Every new Supabase table → RLS enabled + a pgTAP file in `supabase/tests/`
-  proving what `anon` and `authenticated` can and can't do.
+- Every new table / collection → access rules + tests for them (the backend
+  rule above, docs/backend.md → "Rules").
 - Every feature that takes user input → tests for invalid/hostile input
   (empty, too long, injection-like strings, wrong types).
 - Auth (when added): tests that protected routes redirect signed-out users and
   that one user can't read or change another user's rows.
 - Never log tokens, passwords or personal data; never put secrets in
   `env/*.json` (only publishable keys).
-- CI `security` job (gitleaks, OSV-Scanner, zizmor, RLS tests) must pass;
+- CI `security` job (gitleaks, OSV-Scanner, zizmor, backend rules tests) must pass;
   fix or upgrade vulnerable packages instead of ignoring them.
 
 **CI and secrets (docs/security.md → "CI and secrets")**
@@ -302,8 +333,11 @@ reviewers read only the spec and the code, so they catch what you assumed.
   downloading the video.
 - The Demo video is **never a required check**: a PR merges on CI alone
   and doesn't wait for the video.
-- Releases are announced on LinkedIn, Facebook and YouTube by
-  `.github/workflows/social.yml` (3shmawi/social-publisher): Claude (or,
+- Releases are announced on LinkedIn, Facebook, Instagram, YouTube and
+  TikTok (plus Threads, Bluesky, Telegram and X when turned on in
+  `SOCIAL_PLATFORMS`) by `.github/workflows/social.yml`
+  (3shmawi/social-publisher); `social-health.yml` checks the tokens weekly
+  and `social-insights.yml` reports each post's numbers after a week: Claude (or,
   without a Claude token, templates filled from the store "What's new" text)
   writes the posts, the owner approves them in the `social` environment.
   Clear `feat:`/`fix:` PR titles and an up-to-date What's new make better posts. To keep
@@ -334,9 +368,11 @@ reviewers read only the spec and the code, so they catch what you assumed.
 
 ## Release flow
 `develop` → staging builds (TestFlight + Play internal staging app, APK pre-release) →
-PR to `main` → merge → store release with generated notes → when approved:
-Actions → **Announce update** (optional/force) → users see the update
-dialog. Backend: changes in `supabase/` deploy on merge (Supabase deploy).
+PR to `main` → merge → store release with generated notes → once the
+version is live on Play and the App Store,
+**Announce update**'s daily check shows users an optional update sheet
+(force one by hand: Actions → **Announce update** → force).
+Backend: changes in `supabase/` deploy on merge (Supabase deploy).
 Store texts and images: `store/` → Actions → **Store listing** → Play Console →
 Send changes for review.
 
@@ -352,3 +388,4 @@ Send changes for review.
 - [ ] Big feature → spec reviewed with EGM, approved and saved in `docs/designs/`
 - [ ] Setup, CI or secrets changed → `docs/release.md` / `docs/security.md` updated; zizmor and `test/security/` green
 - [ ] Commit message follows Conventional Commits
+- [ ] PR merged with every check green (`.claude/skills/ship/`)

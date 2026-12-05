@@ -6,13 +6,13 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart'
     show HttpExceptionWithStatus;
 import 'package:http/http.dart' show ClientException;
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:yaani_eh/core/backend/backend_errors.dart';
 
 /// Every error the UI can show, independent of where it came from
-/// (Supabase, HTTP, platform). Repositories return these inside a `Result`
+/// (the backend, HTTP, platform). Repositories return these inside a `Result`
 /// instead of throwing.
 @immutable
-sealed class AppFailure {
+sealed class AppFailure implements Exception {
   const new([this.cause]);
 
   /// The original error, for logs and monitoring — never shown to users.
@@ -38,12 +38,6 @@ sealed class AppFailure {
     HttpException() ||
     ClientException() => NetworkFailure(error),
     TimeoutException() => TimeoutFailure(error),
-    AuthException() => UnauthorizedFailure(error),
-    PostgrestException(code: 'PGRST116') => NotFoundFailure(error),
-    PostgrestException(code: '42501') => UnauthorizedFailure(error),
-    PostgrestException(:final String code) when code.startsWith('22') =>
-      ValidationFailure(error),
-    PostgrestException() => ServerFailure(error),
     FormatException() => ValidationFailure(error),
     // The phone said no (image_picker: camera_access_denied,
     // photo_access_denied).
@@ -53,7 +47,8 @@ sealed class AppFailure {
     // still downloading), or a file that isn't an image.
     PlatformException(code: 'unavailable') => TimeoutFailure(error),
     PlatformException(code: 'unreadable') => ValidationFailure(error),
-    _ => UnknownFailure(error),
+    // Backend errors (Supabase): core/backend/backend_errors.dart.
+    _ => backendFailure(error) ?? UnknownFailure(error),
   };
 }
 
@@ -106,20 +101,20 @@ final class UnknownFailure extends AppFailure {
 /// An error that only means "no network right now" or "the server was down
 /// for a moment": no connection, a timeout, or a gateway or server that
 /// answered 502/503/504. Not a bug: the app already shows offline or
-/// retries, so it is never sent to monitoring (core/monitoring). A 500, a
-/// permission error or anything unexpected is still reported.
-bool isOutage(Object error) {
-  const down = {502, 503, 504};
-  return switch (error) {
-    PostgrestException(:final code) => down.map((c) => '$c').contains(code),
-    HttpExceptionWithStatus(:final statusCode) => down.contains(statusCode),
-    FunctionException(:final status) => down.contains(status),
-    StorageException(:final statusCode) =>
-      down.map((c) => '$c').contains(statusCode),
-    AuthRetryableFetchException() => true,
-    _ => switch (AppFailure.from(error)) {
-      NetworkFailure() || TimeoutFailure() => true,
-      _ => false,
-    },
-  };
-}
+/// retries, so `Monitoring` never reports it (and Sentry's `beforeSend`
+/// drops it). A 500, a permission error or anything unexpected is still
+/// reported.
+bool isOutage(Object error) =>
+    backendOutage(error) ||
+    switch (error) {
+      // A file download (photos, clips) whose server was down.
+      HttpExceptionWithStatus(:final statusCode) => const {
+        502,
+        503,
+        504,
+      }.contains(statusCode),
+      _ => switch (AppFailure.from(error)) {
+        NetworkFailure() || TimeoutFailure() => true,
+        _ => false,
+      },
+    };

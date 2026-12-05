@@ -4,6 +4,7 @@ import 'package:yaani_eh/core/theme/app_icons.dart';
 import 'package:yaani_eh/core/theme/app_theme.dart';
 import 'package:yaani_eh/core/ui/app_ui.dart';
 import 'package:yaani_eh/features/settings/domain/entities/app_settings.dart';
+import 'package:yaani_eh/features/settings/presentation/widgets/settings_module_sections.dart';
 import 'package:yaani_eh/features/settings/presentation/widgets/settings_tiles.dart';
 import 'package:yaani_eh/l10n/l10n.dart';
 
@@ -105,6 +106,7 @@ class SettingsView extends StatelessWidget {
                 ),
             ],
           ),
+          const SettingsModuleSections(),
           SettingsSectionHeader(l10n.settingsAbout),
           SettingsGroup(
             children: [
