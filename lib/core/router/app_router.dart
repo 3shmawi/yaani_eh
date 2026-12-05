@@ -11,6 +11,7 @@ import 'package:yaani_eh/features/browse/presentation/section_page.dart';
 import 'package:yaani_eh/features/catalog_sync/presentation/catalog_sync_page.dart';
 import 'package:yaani_eh/features/favorites/presentation/favorites_page.dart';
 import 'package:yaani_eh/features/item_details/presentation/item_page.dart';
+import 'package:yaani_eh/features/menu_scan/presentation/menu_scan_page.dart';
 import 'package:yaani_eh/features/recipes/presentation/step_by_step_page.dart';
 import 'package:yaani_eh/features/settings/presentation/settings_page.dart';
 import 'package:yaani_eh/features/smart_search/presentation/search_page.dart';
@@ -147,6 +148,13 @@ final appRouter = GoRouter(
           initialQuery: AppRoutes.cleanQuery(state.uri.queryParameters['q']),
         ),
       ),
+    ),
+    // The menu scanner (docs/features/menu_scan.md). Its buttons are behind
+    // Flags.menuScanner; the link itself always works.
+    GoRoute(
+      path: AppRoutes.scan,
+      name: 'menu_scan',
+      builder: (context, state) => const CatalogSyncPage(child: MenuScanPage()),
     ),
     GoRoute(
       path: AppRoutes.welcome,

@@ -44,6 +44,10 @@ abstract final class AppRoutes {
   static String searchFor(String query) =>
       Uri(path: search, queryParameters: {'q': query}).toString();
 
+  /// The menu scanner: photograph a menu, get its drinks. Takes no
+  /// parameters (a link can't pass a photo or start the camera).
+  static const scan = '/scan';
+
   /// A query from a link, made safe: control and direction characters
   /// removed, trimmed, at most 60 characters.
   static String cleanQuery(String? raw) {

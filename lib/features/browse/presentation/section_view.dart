@@ -47,6 +47,7 @@ class SectionView extends StatefulWidget {
     this.onJumpToCategory,
     this.onOpenItem,
     this.onOpenSearch,
+    this.onOpenScan,
     this.cardAction,
     this.cardTrailingAction,
     this.onPreviewItem,
@@ -78,6 +79,10 @@ class SectionView extends StatefulWidget {
 
   /// The search button opens the search screen.
   final VoidCallback? onOpenSearch;
+
+  /// Home: the camera button next to search opens the menu scanner
+  /// (feature `menu_scan`). Null hides it.
+  final VoidCallback? onOpenScan;
 
   /// A control on each card and the item of the day (the play button,
   /// feature `pronunciation`).
@@ -340,7 +345,26 @@ class _SectionViewState extends State<SectionView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (search != null) ...[
-                  SearchField(key: const Key('home_search'), onTap: search),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SearchField(
+                          key: const Key('home_search'),
+                          onTap: search,
+                        ),
+                      ),
+                      if (widget.onOpenScan case final scan?) ...[
+                        SizedBox(width: AppDimens.space2),
+                        AppIconButton(
+                          key: const Key('scan_button'),
+                          icon: AppIcons.camera,
+                          tooltip: l10n.scanLabel,
+                          tone: GlassTone.dark,
+                          onPressed: scan,
+                        ),
+                      ],
+                    ],
+                  ),
                   SizedBox(height: AppDimens.space2),
                 ],
                 // The sections: a grid button that lists them all, then the

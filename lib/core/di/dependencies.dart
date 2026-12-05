@@ -9,6 +9,11 @@ import 'package:yaani_eh/features/catalog_sync/domain/repositories/catalog_repos
 import 'package:yaani_eh/features/favorites/data/datasources/favorites_database.dart';
 import 'package:yaani_eh/features/favorites/data/repositories/favorites_repository_impl.dart';
 import 'package:yaani_eh/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:yaani_eh/features/menu_scan/data/datasources/text_recognition_channel.dart';
+import 'package:yaani_eh/features/menu_scan/data/repositories/menu_photos_impl.dart';
+import 'package:yaani_eh/features/menu_scan/data/repositories/text_recognizer_impl.dart';
+import 'package:yaani_eh/features/menu_scan/domain/repositories/menu_photos.dart';
+import 'package:yaani_eh/features/menu_scan/domain/repositories/text_recognizer.dart';
 import 'package:yaani_eh/features/pronunciation/data/datasources/audio_cache.dart';
 import 'package:yaani_eh/features/pronunciation/data/datasources/just_audio_clip_player.dart';
 import 'package:yaani_eh/features/pronunciation/data/repositories/pronunciation_repository_impl.dart';
@@ -27,6 +32,8 @@ abstract final class Dependencies {
   static late ClipPlayer clipPlayer;
   static late FavoritesRepository favoritesRepository;
   static late WelcomeRepository welcomeRepository;
+  static late MenuPhotos menuPhotos;
+  static late TextRecognizer textRecognizer;
 
   /// "Now" for date-based content (the item of the day). Real time unless
   /// [DependencyOverrides.today] fixes it, so demos show the same day.
@@ -54,6 +61,10 @@ abstract final class Dependencies {
     favoritesRepository = FavoritesRepositoryImpl(
       overrides?.favoritesDatabase ?? FavoritesDatabase(),
     );
+    menuPhotos = overrides?.menuPhotos ?? MenuPhotosImpl();
+    textRecognizer =
+        overrides?.textRecognizer ??
+        const TextRecognizerImpl(TextRecognitionChannel());
   }
 }
 
@@ -69,6 +80,8 @@ class DependencyOverrides {
     this.favoritesDatabase,
     this.welcomeRepository,
     this.today,
+    this.menuPhotos,
+    this.textRecognizer,
   });
 
   final CatalogRemoteDataSource? catalogRemote;
@@ -93,4 +106,9 @@ class DependencyOverrides {
   /// A fixed "today": the item of the day depends on the date, so demos
   /// and integration tests pin it to a day whose drink has a clip.
   final DateTime? today;
+
+  /// A menu photo without a camera, and its text without reading it: the
+  /// menu scanner's demo runs on a simulator.
+  final MenuPhotos? menuPhotos;
+  final TextRecognizer? textRecognizer;
 }

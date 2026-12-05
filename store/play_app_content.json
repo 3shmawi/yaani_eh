@@ -54,7 +54,8 @@
       ],
       "notes": [
         "List everything that leaves the phone (backend, analytics, monitoring, every SDK) from the code and each SDK's own data-disclosure page.",
-        "Check the analytics and monitoring dashboards for IP or location settings first (PostHog Discard client IP data, Sentry Prevent storing of IP addresses); if they stay on, declare approximate location too."
+        "Check the analytics and monitoring dashboards for IP or location settings first (PostHog Discard client IP data, Sentry Prevent storing of IP addresses); if they stay on, declare approximate location too.",
+        "Menu scanner (features/menu_scan): photos are read on the phone (ML Kit through Google Play services) and never leave it, so Photos is not collected; ML Kit's own diagnostics follow Google Play services' disclosure. The camera is the system camera app: the app asks for no CAMERA permission."
       ]
     },
     {

@@ -10,6 +10,7 @@ import 'package:yaani_eh/features/catalog_sync/domain/entities/catalog.dart';
 import 'package:yaani_eh/features/favorites/presentation/favorites_controller.dart';
 import 'package:yaani_eh/features/favorites/presentation/item_preview.dart';
 import 'package:yaani_eh/features/favorites/presentation/widgets/favorite_button.dart';
+import 'package:yaani_eh/features/menu_scan/presentation/menu_scan_controller.dart';
 import 'package:yaani_eh/features/pronunciation/presentation/pronounce.dart';
 
 /// Home: the section tabs, and under them the picked section's items
@@ -25,6 +26,7 @@ class BrowsePage extends ConsumerWidget {
     final hub = ref.watch(hubProvider);
     final slug = ref.watch(homeSectionSlugProvider);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final scanner = ref.watch(menuScannerEnabledProvider).value ?? false;
     return SectionView(
       home: true,
       resetKey: slug,
@@ -52,6 +54,9 @@ class BrowsePage extends ConsumerWidget {
       },
       onJumpToCategory: trackCategoryJump,
       onOpenSearch: () => unawaited(context.push<void>(AppRoutes.search)),
+      onOpenScan: scanner
+          ? () => unawaited(context.push<void>(AppRoutes.scan))
+          : null,
       onOpenItem: open,
       cardAction: (item) => ItemPlayButton(item: item),
       cardTrailingAction: (item) =>

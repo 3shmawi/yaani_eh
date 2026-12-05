@@ -6,12 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yaani_eh/app/app.dart';
 import 'package:yaani_eh/bootstrap.dart';
 import 'package:yaani_eh/core/di/dependencies.dart';
+import 'package:yaani_eh/core/feature_flags/feature_flags.dart';
 import 'package:yaani_eh/core/network/connectivity.dart';
 import 'package:yaani_eh/core/ui/app_ui.dart';
 import 'package:yaani_eh/features/catalog_sync/data/datasources/catalog_database.dart';
 import 'package:yaani_eh/features/favorites/data/datasources/favorites_database.dart';
 
 import '../../test/helpers/fake_catalog_remote.dart';
+import '../../test/helpers/fake_menu_scan.dart';
 import '../../test/helpers/fake_pronunciation.dart';
 import '../../test/helpers/fake_welcome.dart';
 import 'demo.dart';
@@ -32,7 +34,19 @@ class DemoApp {
 
   /// [welcomed]: false opens on the first-open welcome, as a real fresh
   /// install does; the other demos start past it, on Home.
-  static Future<DemoApp> start({int pageSize = 4, bool welcomed = true}) async {
+  /// [scanner]: the menu scanner's buttons on (its flag), with a camera
+  /// and text reader that work on a simulator ([FakeMenuPhotos] returns a
+  /// photo, [FakeTextRecognizer] reads [sampleMenuLines] off it).
+  static Future<DemoApp> start({
+    int pageSize = 4,
+    bool welcomed = true,
+    bool scanner = false,
+  }) async {
+    if (scanner) {
+      FeatureFlags.forcedOn.add(Flags.menuScanner);
+    } else {
+      FeatureFlags.forcedOn.remove(Flags.menuScanner);
+    }
     final remote = FakeCatalogRemote(items: sampleItems(withAudio: true))
       // Slow enough for the download to be seen in a recorded demo.
       ..pageDelay = const Duration(milliseconds: isDemo ? 700 : 30);
@@ -57,6 +71,12 @@ class DemoApp {
         // Latte, which has clips; on an Iced Mocha day (no clip, and its
         // name twice on Home) the demos would fail.
         today: demoDay,
+        // The system camera can't be driven from a test, and a simulator
+        // has none: the photo and its text come from here.
+        menuPhotos: FakeMenuPhotos()
+          ..delay = isDemo ? const Duration(milliseconds: 800) : Duration.zero,
+        textRecognizer: FakeTextRecognizer()
+          ..delay = const Duration(milliseconds: isDemo ? 1200 : 50),
       ),
     );
     return DemoApp._(remote, online, clips, player);

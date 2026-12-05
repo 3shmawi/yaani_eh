@@ -70,3 +70,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // The menu scanner: text recognition v2, Latin, model from Google Play
+    // services (≈ 260 KB in the app). TextRecognitionChannel.kt
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.2")
+}

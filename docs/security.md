@@ -74,6 +74,25 @@ would be printed in full by any tool that echoes it in an error.
 - No `pull_request_target`. Anything a PR can control (titles, branch or
   file names, step outputs) goes through `env:` and is quoted.
 
+## Menu photos stay on the phone
+Mapped 2026-12-05 for the menu scanner (`docs/features/menu_scan.md`).
+- **The photo** (camera or library) is the picker's temporary copy in the
+  app's temporary/cache folder; it is read on the phone (Apple Vision, ML
+  Kit through Play services) and deleted when another photo replaces it or
+  the page closes. `MenuPhotosImpl.isTemporaryCopy` refuses any other path,
+  so the person's own photos are never deleted.
+- **Its text** lives only in memory during the match: it never reaches
+  state, logs, analytics (counts only) or Sentry (native errors carry only
+  the exception's class name, never the text or the path).
+- **Permissions**: iOS camera and photo library, asked on first use with
+  `InfoPlist.strings` in English and Arabic; Android none (system camera,
+  Photo Picker). `platform_config_test.dart` still allows one exported
+  activity.
+- Hostile text read off a photo (script tags, SQL, 10,000-character lines,
+  bidi controls) is only matched, never run: `scan_menu_test.dart`,
+  `menu_scan_controller_test.dart`. `/scan` takes no parameters:
+  `deep_link_test.dart`.
+
 ## Monitoring: only real bugs
 Checked 2026-11-24 against Sentry (project `yaani_eh`, last 30 days).
 

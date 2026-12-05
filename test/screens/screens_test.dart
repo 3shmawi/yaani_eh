@@ -17,6 +17,7 @@ import 'package:yaani_eh/l10n/l10n.dart';
 
 import '../helpers/fake_catalog_repository.dart';
 import '../helpers/fake_favorites.dart';
+import '../helpers/fake_menu_scan.dart';
 import '../helpers/fake_pronunciation.dart';
 import '../helpers/fake_welcome.dart';
 import '../helpers/screens.dart';
@@ -54,6 +55,8 @@ void main() {
           ),
           ...welcomeOverrides(),
           ...favoritesOverrides(FakeFavoritesRepository()),
+          // The scanner's buttons on Home and search, and its page.
+          ...menuScanOverrides(),
           ...pronunciationOverrides(
             FakePronunciationRepository(),
             FakeClipPlayer(),
@@ -151,6 +154,14 @@ void main() {
       testWidgets('search', (tester) async {
         await open(tester, lang, AppRoutes.searchFor('latte'));
         await shoot(tester, '${lang}_08_search');
+      });
+
+      testWidgets('menu scan', (tester) async {
+        await open(tester, lang, AppRoutes.scan);
+        await shoot(tester, '${lang}_16_scan');
+        await tester.tap(find.byKey(const Key('scan_camera')));
+        await tester.pumpAndSettle();
+        await shoot(tester, '${lang}_16b_scan_found');
       });
 
       testWidgets('favorites', (tester) async {

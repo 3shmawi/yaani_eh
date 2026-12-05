@@ -1,6 +1,8 @@
 # Design: menu scanner («صوّر المنيو»)
 
-Status: **draft, waiting for approval** · 2026-11-22
+Status: **approved** · drafted 2026-11-22 · approved by the owner 2026-12-05
+("go with the recommendations": the three open questions below) ·
+built as `features/menu_scan` ([feature doc](../features/menu_scan.md))
 
 ## Goal
 Point the phone at a café menu, take one photo, and get a card for every
@@ -67,10 +69,37 @@ cafe menus") in one step: no typing names you can't spell.
 - Integration: demo flow with a fake recognizer returning a sample menu.
 - Security: deep link `yaanieh://scan` case.
 
-## Open questions for you
-1. iOS through Apple Vision (no size cost, a bit of native Swift) vs ML Kit
-   everywhere (one code path, +38 MB on iOS). **Recommended: Vision.**
-2. v1 photo-only vs live camera with boxes drawn on the names (nicer, ~2×
-   the work). **Recommended: photo first.**
-3. Recognize Arabic lines later (Apple Vision reads Arabic on recent iOS;
-   Android would need another engine).
+## Decisions (2026-12-05)
+1. **iOS reads with Apple Vision** (`VNRecognizeTextRequest`, nothing added
+   to the app); Android with ML Kit v2 Latin from Google Play services.
+2. **One photo first**; no live camera with boxes in v1.
+3. **Latin lines only** in v1; Arabic recognition later.
+
+## Changed while building (the code is the reference)
+- **One channel, no plugin.** Both readers sit behind one method channel,
+  `yaanieh/text_recognition` (`recognize {path}` → lines): Swift in
+  `ios/Runner/AppDelegate.swift`, Kotlin in `TextRecognitionChannel.kt`.
+  No `google_mlkit_text_recognition` package: it would pull ML Kit's iOS pod
+  (the +38 MB that decision 1 avoids). Dart: `TextRecognitionChannel` →
+  `TextRecognizerImpl` (data); `TextRecognizer` + `MenuPhotos` interfaces,
+  `ScanMenu` (domain).
+- **Matching has its own name index**, not `SearchItems` per window: that
+  scanned the whole catalog for every window (≈ 1.3 s for a 200-line photo
+  against 1,500 items). `ScanMenu` keeps an exact map of names plus a
+  symmetric-delete index for one-letter-off names (≈ 25 ms for the same
+  photo). It reuses `SearchText.normalize` and `distance`. Windows are up to
+  **4** words (longest first, words used up), and one letter off is allowed
+  for names of **5+** letters (OCR noise makes 4-letter guesses risky).
+- **`/scan` opens on an intro**, not straight into the camera: a link never
+  starts the camera, backing out of the camera has somewhere to land, and
+  the gallery is one tap away.
+- Vision runs with **language correction off**: menu names are Italian,
+  French, Spanish…, which an English dictionary would "correct".
+- Android: the manifest asks Play services to fetch the model at install
+  (`com.google.mlkit.vision.DEPENDENCIES = ocr`); a scan before it arrives
+  is retried once, then shows "took too long" with retry.
+- The photo picked is the picker's temporary copy; the app deletes it when a
+  new photo replaces it and when the page closes (only paths in the app's
+  temporary/cache folder are ever deleted).
+- One more event, `menu_scan_failed {reason: denied|photo|read}`, and a new
+  failure kind, `PermissionFailure` (camera or photos refused).

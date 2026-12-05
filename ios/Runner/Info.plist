@@ -74,6 +74,10 @@
 		<true/>
 		<key>com.posthog.posthog.AUTO_INIT</key>
 		<false/>
+		<key>NSCameraUsageDescription</key>
+		<string>To photograph a cafe menu and explain the drinks on it. The photo stays on your phone.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>To pick a photo of a cafe menu and explain the drinks on it. The photo stays on your phone.</string>
 		<key>CFBundleLocalizations</key>
 		<array>
 			<string>en</string>

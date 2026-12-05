@@ -9,6 +9,7 @@ import 'package:yaani_eh/core/widgets/search_field.dart';
 import 'package:yaani_eh/features/browse/presentation/browse_controller.dart';
 import 'package:yaani_eh/features/item_details/domain/usecases/describe_item.dart';
 import 'package:yaani_eh/features/item_details/presentation/item_controller.dart';
+import 'package:yaani_eh/features/menu_scan/presentation/menu_scan_controller.dart';
 import 'package:yaani_eh/features/smart_search/presentation/search_controller.dart';
 import 'package:yaani_eh/features/smart_search/presentation/search_view.dart';
 
@@ -109,6 +110,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       onChanged: _onChanged,
       onTry: _try,
       onBack: _back,
+      onOpenScan: (ref.watch(menuScannerEnabledProvider).value ?? false)
+          ? () => unawaited(context.push<void>(AppRoutes.scan))
+          : null,
       onOpen: (item, from, position) {
         unawaited(
           Analytics.capture('search_result_opened', {

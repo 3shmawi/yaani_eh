@@ -20,5 +20,7 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        // The menu scanner reads menu photos on the phone.
+        TextRecognitionChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
     }
 }
