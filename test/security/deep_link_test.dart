@@ -13,6 +13,7 @@ import 'package:yaani_eh/features/browse/presentation/section_view.dart';
 import 'package:yaani_eh/features/catalog_sync/presentation/catalog_sync_controller.dart';
 import 'package:yaani_eh/features/favorites/presentation/favorites_view.dart';
 import 'package:yaani_eh/features/item_details/presentation/item_view.dart';
+import 'package:yaani_eh/features/menu_scan/presentation/menu_scan_page.dart';
 import 'package:yaani_eh/features/recipes/presentation/step_by_step_view.dart';
 import 'package:yaani_eh/features/settings/presentation/settings_controller.dart';
 import 'package:yaani_eh/features/settings/presentation/settings_view.dart';
@@ -22,6 +23,7 @@ import 'package:yaani_eh/l10n/l10n.dart';
 
 import '../helpers/fake_catalog_repository.dart';
 import '../helpers/fake_favorites.dart';
+import '../helpers/fake_menu_scan.dart';
 import '../helpers/fake_settings.dart';
 import '../helpers/fake_welcome.dart';
 
@@ -33,6 +35,7 @@ void main() {
   Future<void> pumpRouter(
     WidgetTester tester, {
     FakeWelcomeRepository? welcome,
+    bool scanner = false,
   }) async {
     favorites = FakeFavoritesRepository();
     tester.view
@@ -47,6 +50,7 @@ void main() {
           ),
           ...favoritesOverrides(favorites),
           ...welcomeOverrides(welcome),
+          ...menuScanOverrides(enabled: scanner),
           settingsRepositoryProvider.overrideWithValue(
             FakeSettingsRepository(),
           ),
@@ -398,6 +402,70 @@ void main() {
       expect(find.byType(SearchPage), findsOneWidget, reason: query);
       expect(tester.takeException(), isNull);
     }
+    appRouter.go('/');
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the scan link opens the scanner, and starts nothing', (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+    for (final path in [
+      AppRoutes.scan,
+      // Anything a link adds is ignored: it can't pass a photo or a path.
+      '${AppRoutes.scan}?path=/etc/passwd',
+      '${AppRoutes.scan}?source=camera&lines=Latte',
+      '${AppRoutes.scan}#camera',
+    ]) {
+      appRouter.go(path);
+      await tester.pumpAndSettle();
+      expect(find.byType(MenuScanPage), findsOneWidget, reason: path);
+      // The camera only opens on a tap.
+      expect(find.byKey(const Key('scan_intro')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    for (final path in ['/scan/../../etc/passwd', '/scan/x', '/scan%2F..']) {
+      appRouter.go(path);
+      await tester.pumpAndSettle();
+      expect(find.byType(NotFoundPage), findsOneWidget, reason: path);
+    }
+    appRouter.go('/');
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets("the scanner's buttons are hidden while its flag is off", (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+    appRouter.go('/');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('scan_button')), findsNothing);
+    appRouter.go(AppRoutes.search);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('search_scan')), findsNothing);
+    appRouter.go('/');
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('with its flag on, Home and search open the scanner', (
+    tester,
+  ) async {
+    await pumpRouter(tester, scanner: true);
+    appRouter.go('/');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('scan_button')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuScanPage), findsOneWidget);
+    // Back goes Home.
+    await tester.tap(find.byKey(const Key('scan_back')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuScanPage), findsNothing);
+
+    appRouter.go(AppRoutes.search);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('search_scan')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuScanPage), findsOneWidget);
     appRouter.go('/');
     await tester.pumpAndSettle();
   });

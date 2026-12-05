@@ -13,6 +13,7 @@ also a deep link.
 | `/welcome` | The first-open welcome. `/` redirects here until it's been seen (finished or skipped); other links open what they link to. Query parameters are ignored |
 | `/item/<slug>/steps` | An item's «طريقة التحضير», one step at a time, over the drink page; a drink without a recipe (or unknown) says so with a way back |
 | `/favorites` | The Favorites tab (the items saved on the phone) |
+| `/scan` | The menu scanner, on its intro (camera and photo buttons). It never opens the camera by itself, and query parameters and fragments are ignored (a link can't pass a photo, a path or text); anything under `/scan/` is not-found. Works whether or not `Flags.menuScanner` shows its buttons |
 | `/drink/<rest>` | Old links from earlier versions: redirected to `/item/<rest>` (query kept), so shared links keep working. `/drinks/...` and other look-alikes are not-found |
 
 ## Custom scheme (works now)

@@ -37,6 +37,11 @@
             android:name="flutterEmbedding"
             android:value="2" />
         <meta-data android:name="com.posthog.posthog.AUTO_INIT" android:value="false" />
+        <!-- The menu scanner: Play services downloads the text recognition
+             model when the app is installed, not on the first scan. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="ocr" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

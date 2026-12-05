@@ -129,6 +129,9 @@ abstract final class AppDimens {
   static double get welcomeDot => 6.r;
   static double get welcomeDotActive => 22.r;
 
+  /// The menu scanner: the thumbnail of the photo taken, above its results.
+  static double get scanThumb => 64.r;
+
   /// The widest a single-column screen's content gets (drink, settings,
   /// search results, sheets, the quiz, step by step, the welcome): on a
   /// tablet it sits centred instead of stretching edge to edge. Grids (Home,

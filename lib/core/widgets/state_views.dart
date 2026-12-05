@@ -180,6 +180,7 @@ extension AppFailureMessage on AppFailure {
     UnauthorizedFailure() => l10n.errorUnauthorized,
     NotFoundFailure() => l10n.errorNotFound,
     ValidationFailure() => l10n.errorValidation,
+    PermissionFailure() => l10n.errorPermission,
     ServerFailure() || UnknownFailure() => l10n.errorUnknown,
   };
 }

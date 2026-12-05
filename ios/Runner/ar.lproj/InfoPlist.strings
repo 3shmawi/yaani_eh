@@ -1,0 +1,3 @@
+/* The menu scanner (lib/features/menu_scan). Keep in step with Info.plist. */
+"NSCameraUsageDescription" = "علشان تصوّر منيو الكافيه ونشرحلك المشروبات اللي فيه. الصورة مش بتخرج من موبايلك.";
+"NSPhotoLibraryUsageDescription" = "علشان تختار صورة منيو الكافيه ونشرحلك المشروبات اللي فيه. الصورة مش بتخرج من موبايلك.";

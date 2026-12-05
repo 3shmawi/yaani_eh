@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart'
     show HttpExceptionWithStatus;
 import 'package:http/http.dart' show ClientException;
@@ -44,6 +45,14 @@ sealed class AppFailure {
       ValidationFailure(error),
     PostgrestException() => ServerFailure(error),
     FormatException() => ValidationFailure(error),
+    // The phone said no (image_picker: camera_access_denied,
+    // photo_access_denied).
+    PlatformException(:final code) when code.endsWith('_access_denied') =>
+      PermissionFailure(error),
+    // A native reader that isn't ready yet (menu_scan: ML Kit's model is
+    // still downloading), or a file that isn't an image.
+    PlatformException(code: 'unavailable') => TimeoutFailure(error),
+    PlatformException(code: 'unreadable') => ValidationFailure(error),
     _ => UnknownFailure(error),
   };
 }
@@ -74,6 +83,12 @@ final class NotFoundFailure extends AppFailure {
 
 /// Invalid input or data in an unexpected shape.
 final class ValidationFailure extends AppFailure {
+  const new([super.cause]);
+}
+
+/// The person said no to something the phone asks about (the camera, the
+/// photos). Not a bug: the screen explains how to allow it.
+final class PermissionFailure extends AppFailure {
   const new([super.cause]);
 }
 

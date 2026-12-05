@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart'
     show HttpExceptionWithStatus;
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,27 @@ void main() {
         isA<ServerFailure>(),
       );
       expect(AppFailure.from(StateError('?')), isA<UnknownFailure>());
+    });
+
+    test('platform errors: refused, not ready yet, not an image', () {
+      for (final code in ['camera_access_denied', 'photo_access_denied']) {
+        expect(
+          AppFailure.from(PlatformException(code: code)),
+          isA<PermissionFailure>(),
+        );
+      }
+      final notReady = AppFailure.from(PlatformException(code: 'unavailable'));
+      expect(notReady, isA<TimeoutFailure>());
+      expect(notReady.isRetryable, isTrue);
+      expect(
+        AppFailure.from(PlatformException(code: 'unreadable')),
+        isA<ValidationFailure>(),
+      );
+      expect(
+        AppFailure.from(PlatformException(code: 'failed')),
+        isA<UnknownFailure>(),
+      );
+      expect(const PermissionFailure().isRetryable, isFalse);
     });
   });
 

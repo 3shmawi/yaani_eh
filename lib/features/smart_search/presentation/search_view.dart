@@ -31,6 +31,7 @@ class SearchView extends StatelessWidget {
     required this.onTry,
     required this.onBack,
     this.answerFacts,
+    this.onOpenScan,
     super.key,
   });
 
@@ -47,6 +48,10 @@ class SearchView extends StatelessWidget {
   /// An example or suggestion was tapped.
   final ValueChanged<String> onTry;
   final VoidCallback onBack;
+
+  /// The camera button after the field opens the menu scanner (feature
+  /// `menu_scan`). Null hides it.
+  final VoidCallback? onOpenScan;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +84,16 @@ class SearchView extends StatelessWidget {
                   onSubmitted: onChanged,
                 ),
               ),
+              if (onOpenScan case final scan?) ...[
+                SizedBox(width: AppDimens.space2),
+                AppIconButton(
+                  key: const Key('search_scan'),
+                  icon: AppIcons.camera,
+                  tooltip: l10n.scanLabel,
+                  tone: GlassTone.dark,
+                  onPressed: scan,
+                ),
+              ],
             ],
           ),
           if (answer != null && facts != null) ...[

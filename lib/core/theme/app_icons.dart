@@ -25,6 +25,8 @@ abstract final class AppIcons {
   );
   static const IconData search = CupertinoIcons.search;
   static const IconData heart = CupertinoIcons.heart;
+  static const IconData camera = CupertinoIcons.camera;
+  static const IconData photo = CupertinoIcons.photo;
   static const IconData speaker = CupertinoIcons.speaker_2;
   static const IconData play = CupertinoIcons.play;
   static const IconData pause = CupertinoIcons.pause;

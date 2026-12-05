@@ -508,5 +508,37 @@
   "allSections": "All sections",
   "@allSections": {
     "description": "Home's button that lists every section, and that sheet's title."
-  }
+  },
+  "errorPermission": "The app needs your permission for this. You can allow it in Settings.",
+  "scanLabel": "Photograph a menu",
+  "@scanLabel": {
+    "description": "Menu scanner: the camera button on Home and on search (screen-reader label and tooltip)."
+  },
+  "scanTitle": "Scan a menu",
+  "scanIntroTitle": "Photograph a menu, we'll explain it",
+  "scanIntroBody": "One photo of the menu, and you get every drink on it that we know. The photo stays on your phone.",
+  "scanCamera": "Open the camera",
+  "scanGallery": "Choose a photo",
+  "scanReading": "Reading the menu…",
+  "scanFound": "{count, plural, =1{We found 1 thing on this menu} other{We found {count} things on this menu}}",
+  "@scanFound": {
+    "description": "Menu scanner: how many items the photo named that the app can explain.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanFoundHint": "Tap one to see what it is.",
+  "scanAgain": "Scan again",
+  "scanNothingTitle": "Nothing here we know yet",
+  "scanNothingBody": "Get closer, add some light and hold the phone straight over the names.",
+  "scanDeniedTitle": "We can't open the camera",
+  "scanDeniedBody": "Allow the app to use the camera in Settings, or choose a photo you've already taken.",
+  "scanOpenSettings": "Open Settings",
+  "scanPhoto": "Your menu photo",
+  "@scanPhoto": {
+    "description": "Menu scanner: screen-reader label for the thumbnail of the photo taken."
+  },
+  "scanFailedTitle": "We couldn't read this photo"
 }
