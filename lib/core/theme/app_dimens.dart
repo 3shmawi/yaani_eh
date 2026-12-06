@@ -91,6 +91,10 @@ abstract final class AppDimens {
   static const tabIconMagnification = 1.05;
   static const tabPressScale = 1.02;
 
+  /// The flat tab bar's press ink (Android): brand at this opacity, in a
+  /// pill inside the bar.
+  static const tabPressAlpha = 0.12;
+
   /// The count on a tab's icon (saved drinks).
   static double get badgeSize => 16.r;
   static double get rowImage => 104.w;
