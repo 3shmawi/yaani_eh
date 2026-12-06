@@ -1351,11 +1351,27 @@ extension on AppTabScaffold {
                             selected: i == selectedIndex,
                             label: t.semanticLabel ?? t.label,
                             child: ExcludeSemantics(
-                              child: InkWell(
-                                onTap: () => onSelected(i),
-                                child: _FlatTab(
-                                  tab: t,
-                                  selected: i == selectedIndex,
+                              // The press ink is a pill inside the bar, like
+                              // the glass indicator: a bare InkWell filled
+                              // the tab's whole cell with a grey rectangle.
+                              child: Padding(
+                                padding: EdgeInsetsDirectional.all(
+                                  AppDimens.space1,
+                                ),
+                                child: InkWell(
+                                  key: Key('app_tab_$i'),
+                                  onTap: () => onSelected(i),
+                                  customBorder: const StadiumBorder(),
+                                  splashColor: p.brand.withValues(
+                                    alpha: AppDimens.tabPressAlpha,
+                                  ),
+                                  highlightColor: p.brand.withValues(
+                                    alpha: AppDimens.tabPressAlpha / 2,
+                                  ),
+                                  child: _FlatTab(
+                                    tab: t,
+                                    selected: i == selectedIndex,
+                                  ),
                                 ),
                               ),
                             ),
