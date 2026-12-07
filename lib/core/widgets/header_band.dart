@@ -225,58 +225,53 @@ class BandBackground extends StatelessWidget {
   }
 }
 
-/// Wraps a scroll view that opens with a [HeaderBand]: when the list is
-/// pulled down past its top (iOS's bounce), the gap above the band is
-/// filled with the band's own colour, so the band seems to stretch instead
-/// of showing the page behind it.
-class HeaderOverscroll extends StatefulWidget {
+/// Wraps a scroll view that opens with a [HeaderBand]: the list can't be
+/// pulled down past its top (no iOS bounce there), so the band stays
+/// pinned to the top of the screen instead of sliding down with the
+/// finger and leaving a gap above it. The bottom still bounces, and
+/// sideways lists inside (chips) keep the platform's own feel.
+class HeaderOverscroll extends StatelessWidget {
   const new({required this.child, super.key});
 
   final Widget child;
 
   @override
-  State<HeaderOverscroll> createState() => _HeaderOverscrollState();
-}
-
-class _HeaderOverscrollState extends State<HeaderOverscroll> {
-  final _stretch = ValueNotifier<double>(0);
-
-  @override
-  void dispose() {
-    _stretch.dispose();
-    super.dispose();
-  }
-
-  bool _onScroll(ScrollNotification n) {
-    if (n.depth == 0 && n.metrics.axis == Axis.vertical) {
-      _stretch.value = (n.metrics.minScrollExtent - n.metrics.pixels).clamp(
-        0,
-        double.infinity,
-      );
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      ValueListenableBuilder<double>(
-        valueListenable: _stretch,
-        builder: (context, stretch, _) => PositionedDirectional(
-          top: 0,
-          start: 0,
-          end: 0,
-          // A little more than the gap, so no hairline shows at the seam.
-          height: stretch > 0 ? stretch + AppDimens.radiusXl : 0,
-          child: const ColoredBox(color: AppColors.headerTop),
+  Widget build(BuildContext context) {
+    final behavior = ScrollConfiguration.of(context);
+    return ScrollConfiguration(
+      behavior: behavior.copyWith(
+        physics: const TopClampedScrollPhysics().applyTo(
+          behavior.getScrollPhysics(context),
         ),
       ),
-      NotificationListener<ScrollNotification>(
-        onNotification: _onScroll,
-        child: widget.child,
-      ),
-    ],
-  );
+      child: child,
+    );
+  }
+}
+
+/// Stops a vertical list at its top edge (like Android's clamping) and
+/// leaves every other edge to its parent physics (iOS's bounce at the
+/// bottom). Used by [HeaderOverscroll].
+class TopClampedScrollPhysics extends ScrollPhysics {
+  const new({super.parent});
+
+  @override
+  TopClampedScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      TopClampedScrollPhysics(parent: buildParent(ancestor));
+
+  @override
+  double applyBoundaryConditions(ScrollMetrics position, double value) {
+    if (position.axis == Axis.vertical) {
+      final min = position.minScrollExtent;
+      // Already at (or above) the top and moving further up.
+      if (value < position.pixels && position.pixels <= min) {
+        return value - position.pixels;
+      }
+      // Crossing the top edge in this step: stop right on it.
+      if (value < min && min < position.pixels) return value - min;
+    }
+    return super.applyBoundaryConditions(position, value);
+  }
 }
 
 /// The slim espresso bar at the top of the screen once a band has
