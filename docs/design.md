@@ -38,7 +38,7 @@ component READMEs under `project/components/`, and the screen's
 | Header pattern (mashrabiya) | `core/widgets/header_pattern.dart`, `AppColors.headerPattern`, `AppDimens.patternTile` |
 | Motion (durations, curves, press scale, list stagger) | `AppMotion` in `app_dimens.dart`; `AppReveal` (list entry) and `AppPressable` (card press: down in 120 ms, back with a small spring) in `app_ui.dart` |
 | Haptics (like iOS) | a selection tick when a tab, the sections switch, a chip or a step (step by step) changes; a light tap when a drink is saved or a sheet opens; a medium one when the long-press preview opens and when the last step is done. Nothing on plain buttons, as on iOS |
-| Pull-down past the top (iOS bounce) | `HeaderOverscroll` (`header_band.dart`) fills the gap above a `HeaderBand` with its own colour, so the band stretches instead of showing the page |
+| Pull-down past the top (iOS bounce) | `HeaderOverscroll` (`header_band.dart`) stops the list at its top (`TopClampedScrollPhysics`), so a `HeaderBand` stays pinned to the top and never slides down leaving a gap; the bottom still bounces |
 | HeaderBand, EmptyState, ErrorState, OfflineBanner | `lib/core/widgets/` (`header_band.dart`, `state_views.dart`, `offline_banner.dart`) |
 | Bidi (ranges, `0.75×`, Latin names in Arabic) | `Bidi.range(min, max)`, `Bidi.ltr(text)` in `lib/core/text/bidi.dart` |
 

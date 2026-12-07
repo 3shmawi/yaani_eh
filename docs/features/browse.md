@@ -153,8 +153,8 @@ None.
 - Home's band: the app's own name («يعني إيه؟»), the tagline and search;
   behind it the mashrabiya pattern (`HeaderPattern`, drawn, faint
   `AppColors.headerPattern`, left out in the flat Reduce Transparency /
-  Increase Contrast band). Pulled down past the top, the band stretches
-  (`HeaderOverscroll`) instead of showing the page. The old sections switch
+  Increase Contrast band). Pulled down, the band stays pinned to the top
+  (`HeaderOverscroll`: no bounce at the top, so no gap above it). The old sections switch
   (`AppSegmentedControl`) is gone: it couldn't hold more than two or three
   sections (0004). No «الكل» chip: the whole section is one list and chips
   jump within it.

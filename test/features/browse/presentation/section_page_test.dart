@@ -3,7 +3,6 @@ import 'dart:ui' show Tristate;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yaani_eh/core/theme/app_colors.dart';
 import 'package:yaani_eh/core/ui/app_ui.dart';
 import 'package:yaani_eh/core/widgets/header_band.dart';
 import 'package:yaani_eh/core/widgets/item_card.dart';
@@ -244,25 +243,20 @@ void main() {
       );
     });
 
-    testWidgets('pulled down past the top, the band stretches, no gap', (
+    testWidgets('pulled down past the top, the band stays put, no gap', (
       tester,
     ) async {
       await pumpView(tester, menu: _menu());
       await tester.pumpAndSettle();
+      final band = find.byType(HeaderBand).first;
+      final top = tester.getTopLeft(band).dy;
       final gesture = await tester.startGesture(const Offset(200, 300));
       await gesture.moveBy(const Offset(0, 200));
       await tester.pump();
-      final fill = tester.widget<ColoredBox>(
-        find.descendant(
-          of: find.byType(HeaderOverscroll),
-          matching: find.byWidgetPredicate(
-            (w) => w is ColoredBox && w.color == AppColors.headerTop,
-          ),
-        ),
-      );
-      expect(tester.getSize(find.byWidget(fill)).height, greaterThan(0));
+      expect(tester.getTopLeft(band).dy, top);
       await gesture.up();
       await tester.pumpAndSettle();
+      expect(tester.getTopLeft(band).dy, top);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('small phone with large text, and a tablet', (tester) async {
